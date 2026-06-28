@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monitoreo IoT ESP32</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; }
+        .card { border: 2px solid #ccc; padding: 20px; display: inline-block; border-radius: 10px; margin: 10px; }
+        #temp { font-size: 3em; color: #ff6600; }
+        #hum { font-size: 3em; color: #0099ff; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Temperatura</h1>
+        <div id="temp">-- °C</div>
+    </div>
+
+    <div class="card">
+        <h1>Humedad</h1>
+        <div id="hum">-- %</div>
+    </div>
+
+    <script>
+        // Configuración de conexión
+        const client = new Paho.MQTT.Client("broker.hivemq.com", 8000, "web_" + parseInt(Math.random() * 100));
+
+        client.onMessageArrived = onMessageArrived;
+        client.connect({onSuccess: onConnect});
+
+        function onConnect() {
+            console.log("Conectado al broker");
+            // Suscripción a ambos tópicos
+            client.subscribe("/dispositivo/temperatura");
+            client.subscribe("/dispositivo/humedad");
+        }
+
+        function onMessageArrived(message) {
+            console.log("Tópico: " + message.destinationName + " | Valor: " + message.payloadString);
+            
+            // Decidir dónde mostrar el valor según el tópico recibido
+            if (message.destinationName === "/dispositivo/temperatura") {
+                document.getElementById("temp").innerHTML = message.payloadString + " °C";
+            } else if (message.destinationName === "/dispositivo/humedad") {
+                document.getElementById("hum").innerHTML = message.payloadString + " %";
+            }
+        }
+    </script>
+</body>
+<!-- </html> -->
